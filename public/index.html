@@ -1,43 +1,1319 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEAS Virus Outbreak - Emergency News</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
-  </head>
-  <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+        body {
+            font-family: 'Times New Roman', serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+        .newspaper {
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            border: 1px solid #ddd;
+        }
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
-  </body>
+        .newspaper-header {
+            text-align: center;
+            border-bottom: 3px solid #000;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .newspaper-title {
+            font-size: 2.5em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .article-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .article-content {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .emergency-tag {
+            background: #ff0000;
+            color: white;
+            padding: 5px 10px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .symptoms {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #ff0000;
+            margin: 20px 0;
+        }
+
+        .chat-section {
+            background: #e8e8e8;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 8px;
+        }
+
+        .chat-message {
+            background: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .doctor-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0066cc;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+
+        .notebook {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 400px;
+            background: #fff;
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 2000;
+            display: none;
+        }
+
+        .notebook-content {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .choice-buttons {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .choice-btn {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            margin: 0 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background 0.3s;
+        }
+
+        .choice-btn:hover {
+            background: #0052a3;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            color: white;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 3000;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .loading-fill {
+            height: 100%;
+            background: #0066cc;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .game-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #222;
+            display: none;
+            z-index: 4000;
+        }
+
+        .game-canvas {
+            display: block;
+            margin: 0 auto;
+            background: #444;
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .typewriter {
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typing 3s steps(40, end);
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Newspaper 1 -->
+    <div class="newspaper" id="newspaper1">
+        <div class="newspaper-header">
+            <div class="newspaper-title">Daily Planet News</div>
+        </div>
+        <div class="article-title">Name of the virus from the new planet "TEAS"</div>
+        <div class="article-content">
+            <strong>Manipulating a new virus brain?</strong><br><br>
+            According to a doctor's investigation last time, the teas virus is mutated, manipulating our brains and showing great aggression
+        </div>
+        <div class="emergency-tag">- AN EMERGENCY NEWS REPORT</div>
+        <div class="symptoms">
+            <strong>Primary symptoms:</strong> Dizziness, headache, and body heat<br>
+            <strong>Secondary symptoms:</strong> Mental loss<br>
+            <strong>Tertiary symptoms:</strong> Unknown
+        </div>
+        <div class="chat-section">
+            <h3 style="margin-bottom: 15px; color: #333; font-size: 1.2em;">💬 Chat</h3>
+            <div class="chat-message">There's a weird kid in my house</div>
+            <div class="chat-message">I'm scared...</div>
+            <div class="chat-message">My brother is weird</div>
+        </div>
+    </div>
+
+    <!-- Newspaper 2 -->
+    <div class="newspaper" id="newspaper2">
+        <div class="newspaper-header">
+            <div class="newspaper-title">Breaking News Update</div>
+        </div>
+        <div class="article-title">This is breaking news</div>
+        <div class="article-content">
+            The third symptom is death<br><br>
+            And it's ridiculous, but they're walking around dead and attacking people<br>
+            Hang in there. We're going to save you
+        </div>
+        <div class="chat-section">
+            <h3 style="margin-bottom: 15px; color: #333; font-size: 1.2em;">💬 Chat</h3>
+            <div class="chat-message">I don't think blogging is a person?</div>
+            <div class="chat-message">Guys, don't go into the blog</div>
+            <div class="chat-message">Are you only going to exchange oatmeal and bread?</div>
+            <div class="chat-message">The monsters seem a little smart</div>
+            <div class="chat-message">It's safe out there!!</div>
+        </div>
+    </div>
+
+    <!-- Newspaper 3 -->
+    <div class="newspaper" id="newspaper3">
+        <div class="newspaper-header">
+            <div class="newspaper-title">Critical Update</div>
+        </div>
+        <div class="article-title">This is breaking news</div>
+        <div class="article-content">
+            Monsters have been found with a small amount of intelligence<br><br>
+            Maybe in a few months, or years, the case will be closed. Citizens, please stay home as long as you can, and if you knock on the door, please don't open it
+        </div>
+        <div class="chat-section">
+            <h3 style="margin-bottom: 15px; color: #333; font-size: 1.2em;">💬 Chat</h3>
+            <div class="chat-message">I'm looking for a part-time job at Starbucks. Please come out</div>
+            <div class="chat-message">Someone's banging on the door. What should I do</div>
+            <div class="chat-message">Come out. It's safe</div>
+            <div class="chat-message">Monsters, get out!!</div>
+            <div class="chat-message">get out!!</div>
+        </div>
+    </div>
+
+    <!-- Newspaper 4 -->
+    <div class="newspaper" id="newspaper4">
+        <div class="newspaper-header">
+            <div class="newspaper-title">Final Report</div>
+        </div>
+        <div class="article-title">This is the last breaking news</div>
+        <div class="article-content">
+            The fatality rate is 100 percent. The infection rate is 99.9 percent<br><br>
+            May God's grace be with you
+        </div>
+        <div class="chat-section">
+            <h3 style="margin-bottom: 15px; color: #333; font-size: 1.2em;">💬 Chat</h3>
+            <div class="chat-message">loser</div>
+            <div class="chat-message">loser</div>
+            <div class="chat-message">loser</div>
+        </div>
+    </div>
+
+    <!-- Doctor Message -->
+    <div class="doctor-message" id="doctorMessage">
+        <span id="doctorText"></span>
+    </div>
+
+    <!-- Notebook -->
+    <div class="notebook" id="notebook">
+        <div class="notebook-content">
+            <div id="notebookText"></div>
+            <div class="choice-buttons" id="choiceButtons" style="display: none;">
+                <button class="choice-btn" onclick="chooseYes()">YES</button>
+                <button class="choice-btn" onclick="chooseNo()">NO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <h2>Connecting to Robot...</h2>
+        <div class="loading-bar">
+            <div class="loading-fill" id="loadingFill"></div>
+        </div>
+        <div id="loadingText">0%</div>
+    </div>
+
+    <!-- Game Container -->
+    <div class="game-container" id="gameContainer">
+        <canvas id="gameCanvas" class="game-canvas"></canvas>
+        <div class="game-ui">
+            <div>Health: <span id="playerHealth">30</span></div>
+            <div>Enemies: <span id="enemyCount">10</span></div>
+            <div>Stage: <span id="currentStage">1</span></div>
+        </div>
+        <div class="controls">
+            <div>W = Forward, A = Left, D = Right, S = Back</div>
+            <div>Left Click = Attack, Right Click = Flamethrower (when available)</div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            player: { x: 400, y: 300, health: 30, hasFlamethrower: false },
+            enemies: [],
+            missiles: [],
+            flamethrowerShots: [],
+            stage: 1,
+            keys: {},
+            mousePos: { x: 0, y: 0 },
+            gameWon: false,
+            lastMissileTime: 0,
+            missileCooldown: 700,
+            lastFlamethrowerTime: 0,
+            flamethrowerCooldown: 500,
+            currentRoom: 'start',
+            roomCleared: false,
+            bossStage: 1,
+
+        };
+
+        // Check if user has scrolled to the bottom
+        function checkScroll() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            
+            if (scrollTop + windowHeight >= documentHeight - 100) {
+                setTimeout(showDoctorMessage, 3000);
+                window.removeEventListener('scroll', checkScroll);
+            }
+        }
+
+        function showDoctorMessage() {
+            const doctorMsg = document.getElementById('doctorMessage');
+            const doctorText = document.getElementById('doctorText');
+            doctorMsg.style.display = 'block';
+            
+            const message = "Finally! We found it. Can you help us? Click this message to help";
+            typeText(doctorText, message, 50);
+            
+            doctorMsg.onclick = openNotebook;
+        }
+
+        function typeText(element, text, speed) {
+            element.textContent = '';
+            let i = 0;
+            const timer = setInterval(() => {
+                element.textContent += text[i];
+                i++;
+                if (i >= text.length) {
+                    clearInterval(timer);
+                }
+            }, speed);
+        }
+
+        function openNotebook() {
+            document.getElementById('doctorMessage').style.display = 'none';
+            document.getElementById('notebook').style.display = 'block';
+            
+            const notebookText = document.getElementById('notebookText');
+            const message = "Thank you. Well, we developed a vaccine in a matter of days with great technology, and the doctor and his staff are both infected and inaccessible, so I want you to connect with the robot and fight for us. We can't connect\n\nCan you fight for us?";
+            
+            typeText(notebookText, message, 30);
+            setTimeout(() => {
+                document.getElementById('choiceButtons').style.display = 'block';
+            }, message.length * 30 + 500);
+        }
+
+        function chooseNo() {
+            document.getElementById('notebook').style.display = 'none';
+        }
+
+        function chooseYes() {
+            document.getElementById('notebook').style.display = 'none';
+            startLoading();
+        }
+
+        function startLoading() {
+            document.getElementById('loadingScreen').style.display = 'flex';
+            const loadingFill = document.getElementById('loadingFill');
+            const loadingText = document.getElementById('loadingText');
+            
+            let progress = 0;
+            const loadingInterval = setInterval(() => {
+                progress += 2;
+                loadingFill.style.width = progress + '%';
+                loadingText.textContent = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(loadingInterval);
+                    setTimeout(() => {
+                        document.getElementById('loadingScreen').innerHTML = `
+                            <h2>Robot Connection Complete</h2>
+                            <button onclick="startGame()" style="background: #0066cc; color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 1.2em; cursor: pointer; margin-top: 20px;">시작하기</button>
+                        `;
+                    }, 500);
+                }
+            }, 60);
+        }
+
+        function startGame() {
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas to fullscreen
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            // Update player position to center
+            gameState.player.x = canvas.width / 2;
+            gameState.player.y = canvas.height / 2;
+            
+            // Initialize game
+            initializeStage1();
+            gameLoop(ctx);
+        }
+
+        function initializeStage1() {
+            const canvas = document.getElementById('gameCanvas');
+            gameState.currentRoom = 'start';
+            gameState.enemies = [];
+            gameState.roomCleared = true;
+            updateEnemyCount();
+        }
+
+        function enterRoom(roomType) {
+            const canvas = document.getElementById('gameCanvas');
+            gameState.currentRoom = roomType;
+            gameState.roomCleared = false;
+            gameState.player.x = canvas.width / 2;
+            gameState.player.y = canvas.height / 2;
+            
+            if (roomType === 'red1' || roomType === 'red2') {
+                gameState.enemies = Array(10).fill().map(() => {
+                    let x, y;
+                    do {
+                        x = Math.random() * (canvas.width - 400) + 200;
+                        y = Math.random() * (canvas.height - 400) + 200;
+                    } while (Math.sqrt((x - gameState.player.x) ** 2 + (y - gameState.player.y) ** 2) < 200);
+                    return { x, y, type: 'red', health: 1, speed: 1 };
+                });
+            } else if (roomType === 'lab_entrance') {
+                gameState.enemies = [];
+                gameState.roomCleared = true;
+            } else if (roomType === 'lab1' || roomType === 'lab2') {
+                gameState.enemies = Array(8).fill().map(() => {
+                    let x, y;
+                    do {
+                        x = Math.random() * (canvas.width - 400) + 200;
+                        y = Math.random() * (canvas.height - 400) + 200;
+                    } while (Math.sqrt((x - gameState.player.x) ** 2 + (y - gameState.player.y) ** 2) < 180);
+                    return { x, y, type: 'white', health: 2, speed: 2 };
+                });
+            } else if (roomType === 'skill') {
+                gameState.enemies = [];
+                gameState.roomCleared = true;
+                if (!gameState.player.hasFlamethrower) {
+                    gameState.player.hasFlamethrower = true;
+                    gameState.missileCooldown = 100; // Faster bullets
+                    alert('Flamethrower acquired! Right-click to use. Bullet cooldown reduced!');
+                }
+            } else if (roomType === 'white_group') {
+                gameState.enemies = Array(3).fill().map((_, i) => ({
+                    x: canvas.width / 2 + (i - 1) * 120,
+                    y: canvas.height / 2 + (i % 2 === 0 ? 80 : -80),
+                    type: 'white', health: 3, speed: 1.5
+                }));
+            } else if (roomType === 'boss') {
+                // First stage: Only blue zombies
+                gameState.enemies = Array(6).fill().map((_, i) => {
+                    let x, y;
+                    do {
+                        x = Math.random() * (canvas.width - 400) + 200;
+                        y = Math.random() * (canvas.height - 400) + 200;
+                    } while (Math.sqrt((x - gameState.player.x) ** 2 + (y - gameState.player.y) ** 2) < 150);
+                    return { x, y, type: 'blue', health: 10, speed: 1.5 };
+                });
+                gameState.bossStage = 1; // Track boss stage
+            }
+            
+            updateEnemyCount();
+        }
+
+        function gameLoop(ctx) {
+            if (gameState.gameWon) return;
+            
+            update();
+            draw(ctx);
+            requestAnimationFrame(() => gameLoop(ctx));
+        }
+
+        function update() {
+            const currentTime = Date.now();
+            
+            // Player movement - reset movement each frame
+            let moveX = 0, moveY = 0;
+            const normalSpeed = 3;
+            
+            // Only move if keys are currently pressed
+            if (gameState.keys['w']) {
+                moveY = -normalSpeed;
+            }
+            if (gameState.keys['s']) {
+                moveY = normalSpeed;
+            }
+            if (gameState.keys['a']) {
+                moveX = -normalSpeed;
+            }
+            if (gameState.keys['d']) {
+                moveX = normalSpeed;
+            }
+            
+            // Apply movement only if there's actual input
+            gameState.player.x += moveX;
+            gameState.player.y += moveY;
+            
+            // Keep player in bounds
+            const canvas = document.getElementById('gameCanvas');
+            gameState.player.x = Math.max(15, Math.min(canvas.width - 15, gameState.player.x));
+            gameState.player.y = Math.max(15, Math.min(canvas.height - 15, gameState.player.y));
+            
+            // Check room transitions
+            checkRoomTransitions();
+            
+            // Update missiles
+            gameState.missiles.forEach((missile, index) => {
+                missile.x += missile.dx * 5;
+                missile.y += missile.dy * 5;
+                
+                if (missile.x < 0 || missile.x > canvas.width || missile.y < 0 || missile.y > canvas.height) {
+                    gameState.missiles.splice(index, 1);
+                }
+            });
+            
+            // Update flamethrower shots
+            gameState.flamethrowerShots.forEach((shot, index) => {
+                shot.x += shot.dx * 3;
+                shot.y += shot.dy * 3;
+                shot.life--;
+                
+                if (shot.life <= 0 || shot.x < 0 || shot.x > canvas.width || shot.y < 0 || shot.y > canvas.height) {
+                    gameState.flamethrowerShots.splice(index, 1);
+                }
+            });
+            
+            // Check missile-enemy collisions
+            gameState.missiles.forEach((missile, mIndex) => {
+                gameState.enemies.forEach((enemy, eIndex) => {
+                    const dx = missile.x - enemy.x;
+                    const dy = missile.y - enemy.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 20) {
+                        enemy.health--;
+                        gameState.missiles.splice(mIndex, 1);
+                        
+                        if (enemy.health <= 0) {
+                            gameState.enemies.splice(eIndex, 1);
+                            updateEnemyCount();
+                        }
+                    }
+                });
+            });
+            
+            // Check flamethrower-enemy collisions
+            gameState.flamethrowerShots.forEach((shot, sIndex) => {
+                gameState.enemies.forEach((enemy, eIndex) => {
+                    const dx = shot.x - enemy.x;
+                    const dy = shot.y - enemy.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 15) {
+                        enemy.health -= 0.5;
+                        
+                        if (enemy.health <= 0) {
+                            gameState.enemies.splice(eIndex, 1);
+                            updateEnemyCount();
+                        }
+                    }
+                });
+            });
+            
+            // Enemy AI and collision
+            gameState.enemies.forEach(enemy => {
+                const dx = gameState.player.x - enemy.x;
+                const dy = gameState.player.y - enemy.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 0) {
+                    enemy.x += (dx / distance) * enemy.speed;
+                    enemy.y += (dy / distance) * enemy.speed;
+                }
+                
+                if (distance < 25) {
+                    gameState.player.health--;
+                    updatePlayerHealth();
+                    if (gameState.player.health <= 0) {
+                        // Respawn player
+                        gameState.player.health = 30;
+                        gameState.player.x = canvas.width / 2;
+                        gameState.player.y = canvas.height / 2;
+                        updatePlayerHealth();
+                        alert('You died! Respawning in current room...');
+                    }
+                }
+            });
+            
+            // Check room completion
+            if (gameState.enemies.length === 0 && !gameState.roomCleared) {
+                // Special handling for boss room - two stages
+                if (gameState.currentRoom === 'boss' && gameState.bossStage === 1) {
+                    // Blue zombies defeated, spawn green boss
+                    gameState.bossStage = 2;
+                    const canvas = document.getElementById('gameCanvas');
+                    gameState.enemies = [{
+                        x: canvas.width / 2 + 100,
+                        y: canvas.height / 2 - 100,
+                        type: 'green', health: 50, speed: 1.5, isBoss: true
+                    }];
+                    updateEnemyCount();
+                    alert('Blue zombies defeated! The Green Boss appears!');
+                } else {
+                    gameState.roomCleared = true;
+                    
+                    // Final boss defeated
+                    if (gameState.currentRoom === 'boss' && gameState.bossStage === 2) {
+                        setTimeout(() => {
+                            showVaccineScreen();
+                        }, 1000);
+                    }
+                }
+            }
+        }
+
+        function checkRoomTransitions() {
+            const canvas = document.getElementById('gameCanvas');
+            const playerX = gameState.player.x;
+            const playerY = gameState.player.y;
+            
+            // Check if player is near yellow transition areas
+            if (gameState.roomCleared) {
+                // Right side transitions
+                if (playerX > canvas.width - 50 && playerY > canvas.height/2 - 50 && playerY < canvas.height/2 + 50) {
+                    if (gameState.currentRoom === 'start') {
+                        enterRoom('red1');
+                    } else if (gameState.currentRoom === 'red1') {
+                        enterRoom('red2');
+                    } else if (gameState.currentRoom === 'red2') {
+                        enterRoom('lab_entrance');
+                    } else if (gameState.currentRoom === 'lab2') {
+                        enterRoom('white_group');
+                    }
+                }
+                
+                // Up transitions (from lab entrance)
+                if (playerY < 50 && playerX > canvas.width/2 - 50 && playerX < canvas.width/2 + 50) {
+                    if (gameState.currentRoom === 'lab_entrance') {
+                        enterRoom('lab1');
+                    } else if (gameState.currentRoom === 'lab1') {
+                        enterRoom('lab2');
+                    }
+                }
+                
+                // Skill room transition (up side with "SKILL" label)
+                if (playerY < 50 && playerX > canvas.width/2 + 100 && playerX < canvas.width/2 + 150) {
+                    if (gameState.currentRoom === 'lab2') {
+                        enterRoom('skill');
+                    }
+                }
+                
+                // Left side transition (boss room)
+                if (playerX < 50 && playerY > canvas.height/2 - 50 && playerY < canvas.height/2 + 50) {
+                    if (gameState.currentRoom === 'white_group') {
+                        enterRoom('boss');
+                    }
+                }
+                
+                // Down transition (from skill room back to lab2)
+                if (playerY > canvas.height - 50 && playerX > canvas.width/2 - 50 && playerX < canvas.width/2 + 50) {
+                    if (gameState.currentRoom === 'skill') {
+                        enterRoom('lab2');
+                    }
+                }
+            }
+        }
+
+        function draw(ctx) {
+            const canvas = document.getElementById('gameCanvas');
+            // Clear canvas
+            ctx.fillStyle = '#2a2a2a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw room-specific backgrounds
+            drawRoomBackground(ctx, canvas);
+            
+            // Draw yellow transition areas if room is cleared
+            if (gameState.roomCleared) {
+                drawTransitionAreas(ctx, canvas);
+            }
+            
+            // Draw player (gray square)
+            ctx.fillStyle = '#808080';
+            ctx.fillRect(gameState.player.x - 15, gameState.player.y - 15, 30, 30);
+            
+            // Draw enemies
+            gameState.enemies.forEach(enemy => {
+                ctx.fillStyle = enemy.type === 'red' ? '#ff0000' : 
+                               enemy.type === 'white' ? '#ffffff' :
+                               enemy.type === 'blue' ? '#0000ff' :
+                               enemy.type === 'green' ? '#00ff00' : '#ff0000';
+                ctx.fillRect(enemy.x - 10, enemy.y - 10, 20, 20);
+            });
+            
+            // Draw missiles
+            ctx.fillStyle = '#ffff00';
+            gameState.missiles.forEach(missile => {
+                ctx.fillRect(missile.x - 3, missile.y - 3, 6, 6);
+            });
+            
+            // Draw flamethrower shots
+            ctx.fillStyle = '#ff4444';
+            gameState.flamethrowerShots.forEach(shot => {
+                ctx.fillRect(shot.x - 2, shot.y - 2, 4, 4);
+            });
+        }
+
+        function drawRoomBackground(ctx, canvas) {
+            if (gameState.currentRoom === 'start') {
+                // Abandoned city street
+                ctx.fillStyle = '#2a2a2a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Broken road
+                ctx.fillStyle = '#1a1a1a';
+                for (let i = 0; i < canvas.width; i += 100) {
+                    ctx.fillRect(i, canvas.height/2 - 20, 80, 40);
+                }
+                
+                // Abandoned cars
+                ctx.fillStyle = '#4a3a3a';
+                ctx.fillRect(150, canvas.height/2 - 60, 80, 40);
+                ctx.fillRect(400, canvas.height/2 + 30, 80, 40);
+                ctx.fillRect(700, canvas.height/2 - 40, 80, 40);
+                
+                // Debris
+                ctx.fillStyle = '#666';
+                for (let i = 0; i < 20; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    ctx.fillRect(x, y, 8, 8);
+                }
+                
+                ctx.fillStyle = '#ff6666';
+                ctx.font = '24px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏚️ ABANDONED CITY STREET 🏚️', canvas.width/2, 50);
+            } else if (gameState.currentRoom === 'red1' || gameState.currentRoom === 'red2') {
+                // Destroyed building interior
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Broken walls
+                ctx.fillStyle = '#3a3a3a';
+                ctx.fillRect(0, 0, 50, canvas.height);
+                ctx.fillRect(canvas.width - 50, 0, 50, canvas.height);
+                ctx.fillRect(0, 0, canvas.width, 50);
+                ctx.fillRect(0, canvas.height - 50, canvas.width, 50);
+                
+                // Rubble piles
+                ctx.fillStyle = '#555';
+                ctx.fillRect(200, 150, 60, 40);
+                ctx.fillRect(500, 300, 80, 50);
+                ctx.fillRect(800, 200, 70, 45);
+                
+                // Blood stains
+                ctx.fillStyle = '#660000';
+                for (let i = 0; i < 15; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    ctx.beginPath();
+                    ctx.arc(x, y, Math.random() * 15 + 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                ctx.fillStyle = '#ff4444';
+                ctx.font = '20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('💀 INFECTED BUILDING - CLEAR THE AREA! 💀', canvas.width/2, 30);
+            } else if (gameState.currentRoom === 'lab_entrance') {
+                // Research facility entrance
+                ctx.fillStyle = '#2a2a2a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Facility walls
+                ctx.fillStyle = '#4a4a4a';
+                ctx.fillRect(canvas.width/2 - 200, canvas.height/2 - 100, 400, 200);
+                ctx.fillStyle = '#666';
+                ctx.fillRect(canvas.width/2 - 190, canvas.height/2 - 90, 380, 180);
+                
+                // Warning signs
+                ctx.fillStyle = '#ffff00';
+                ctx.fillRect(canvas.width/2 - 150, canvas.height/2 - 50, 100, 30);
+                ctx.fillStyle = '#000';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚠️ BIOHAZARD', canvas.width/2 - 100, canvas.height/2 - 30);
+                
+                ctx.fillStyle = '#ffff00';
+                ctx.fillRect(canvas.width/2 + 50, canvas.height/2 - 50, 100, 30);
+                ctx.fillStyle = '#000';
+                ctx.fillText('☢️ DANGER', canvas.width/2 + 100, canvas.height/2 - 30);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🧪 RESEARCH FACILITY ENTRANCE 🧪', canvas.width/2, canvas.height/2 + 150);
+            } else if (gameState.currentRoom === 'lab1' || gameState.currentRoom === 'lab2') {
+                // Destroyed laboratory
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                const labWidth = Math.min(600, canvas.width - 200);
+                const labHeight = Math.min(400, canvas.height - 200);
+                const labX = (canvas.width - labWidth) / 2;
+                const labY = (canvas.height - labHeight) / 2;
+                
+                // Lab walls (damaged)
+                ctx.fillStyle = '#666';
+                ctx.fillRect(labX, labY, labWidth, labHeight);
+                ctx.fillStyle = '#444';
+                ctx.fillRect(labX + 10, labY + 10, labWidth - 20, labHeight - 20);
+                
+                // Broken equipment
+                ctx.fillStyle = '#333';
+                ctx.fillRect(labX + 100, labY + 100, 40, 60); // Broken computer
+                ctx.fillRect(labX + 200, labY + 150, 50, 40); // Overturned table
+                ctx.fillRect(labX + 400, labY + 100, 30, 80); // Broken cabinet
+                
+                // Sparking wires
+                ctx.fillStyle = '#ffff00';
+                for (let i = 0; i < 8; i++) {
+                    const x = labX + Math.random() * labWidth;
+                    const y = labY + Math.random() * labHeight;
+                    ctx.fillRect(x, y, 3, 20);
+                }
+                
+                // Chemical spills
+                ctx.fillStyle = '#00ff00';
+                ctx.beginPath();
+                ctx.arc(labX + 300, labY + 200, 25, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#ff00ff';
+                ctx.beginPath();
+                ctx.arc(labX + 150, labY + 250, 20, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#ff6666';
+                ctx.font = '18px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚗️ DESTROYED LABORATORY ⚗️', canvas.width/2, 30);
+            } else if (gameState.currentRoom === 'skill') {
+                // Weapon storage room
+                ctx.fillStyle = '#0a0a0a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Storage room walls
+                ctx.fillStyle = '#333';
+                ctx.fillRect(canvas.width/2 - 250, canvas.height/2 - 150, 500, 300);
+                ctx.fillStyle = '#222';
+                ctx.fillRect(canvas.width/2 - 240, canvas.height/2 - 140, 480, 280);
+                
+                // Weapon racks
+                ctx.fillStyle = '#666';
+                ctx.fillRect(canvas.width/2 - 200, canvas.height/2 - 100, 20, 200);
+                ctx.fillRect(canvas.width/2 + 180, canvas.height/2 - 100, 20, 200);
+                
+                // Flamethrower glow
+                ctx.fillStyle = '#ff4400';
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height/2, 50, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#ffff00';
+                ctx.font = '36px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🔥 FLAMETHROWER ACQUIRED 🔥', canvas.width/2, canvas.height/2 - 100);
+                ctx.font = '20px Arial';
+                ctx.fillText('Right-click to use flamethrower!', canvas.width/2, canvas.height/2 + 100);
+            } else if (gameState.currentRoom === 'white_group') {
+                // Quarantine zone
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Quarantine barriers
+                ctx.fillStyle = '#ffff00';
+                for (let i = 0; i < canvas.width; i += 60) {
+                    ctx.fillRect(i, 100, 40, 20);
+                    ctx.fillRect(i, canvas.height - 120, 40, 20);
+                }
+                
+                // Warning tape
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([10, 10]);
+                ctx.beginPath();
+                ctx.moveTo(0, 150);
+                ctx.lineTo(canvas.width, 150);
+                ctx.moveTo(0, canvas.height - 150);
+                ctx.lineTo(canvas.width, canvas.height - 150);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Containment pods
+                ctx.fillStyle = '#444';
+                ctx.fillRect(200, canvas.height/2 - 50, 80, 100);
+                ctx.fillRect(500, canvas.height/2 - 50, 80, 100);
+                ctx.fillRect(800, canvas.height/2 - 50, 80, 100);
+                
+                ctx.fillStyle = '#ff4444';
+                ctx.font = '20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🚨 QUARANTINE ZONE - FINAL CHALLENGE! 🚨', canvas.width/2, 50);
+            } else if (gameState.currentRoom === 'boss') {
+                // Final boss chamber
+                ctx.fillStyle = '#0a0a0a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Chamber walls with ominous glow
+                ctx.fillStyle = '#2a0a0a';
+                ctx.fillRect(0, 0, canvas.width, 100);
+                ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+                ctx.fillRect(0, 0, 100, canvas.height);
+                ctx.fillRect(canvas.width - 100, 0, 100, canvas.height);
+                
+                // Central platform
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height/2, 120, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Ominous red glow
+                const gradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, 200);
+                gradient.addColorStop(0, 'rgba(255, 0, 0, 0.3)');
+                gradient.addColorStop(1, 'rgba(255, 0, 0, 0)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Ritual circles
+                ctx.strokeStyle = '#ff0000';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height/2, 80, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, canvas.height/2, 150, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#ff0000';
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                if (gameState.bossStage === 1) {
+                    ctx.fillText('💀 BOSS CHAMBER - BLUE ZOMBIES 💀', canvas.width/2, 50);
+                } else {
+                    ctx.fillText('👹 FINAL BOSS - GREEN ZOMBIE LORD 👹', canvas.width/2, 50);
+                }
+            }
+        }
+
+        function drawTransitionAreas(ctx, canvas) {
+            ctx.fillStyle = '#ffff00';
+            
+            if (gameState.currentRoom === 'start') {
+                // Right transition
+                ctx.fillRect(canvas.width - 50, canvas.height/2 - 50, 50, 100);
+                ctx.fillStyle = '#000000';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('→', canvas.width - 25, canvas.height/2);
+            } else if (gameState.currentRoom === 'red1' || gameState.currentRoom === 'red2') {
+                // Right transition
+                ctx.fillRect(canvas.width - 50, canvas.height/2 - 50, 50, 100);
+                ctx.fillStyle = '#000000';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('→', canvas.width - 25, canvas.height/2);
+            } else if (gameState.currentRoom === 'lab_entrance') {
+                // Up transition
+                ctx.fillRect(canvas.width/2 - 50, 0, 100, 50);
+                ctx.fillStyle = '#000000';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('↑', canvas.width/2, 25);
+            } else if (gameState.currentRoom === 'lab1') {
+                // Up transition
+                ctx.fillRect(canvas.width/2 - 50, 0, 100, 50);
+                ctx.fillStyle = '#000000';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('↑', canvas.width/2, 25);
+            } else if (gameState.currentRoom === 'lab2') {
+                // Right transition (normal)
+                ctx.fillRect(canvas.width - 50, canvas.height/2 - 50, 50, 100);
+                ctx.fillStyle = '#000000';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('→', canvas.width - 25, canvas.height/2);
+                
+                // Up transition (skill room)
+                ctx.fillStyle = '#ffff00';
+                ctx.fillRect(canvas.width/2 + 100, 0, 50, 50);
+                ctx.fillStyle = '#000000';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('SKILL', canvas.width/2 + 125, 25);
+            } else if (gameState.currentRoom === 'white_group') {
+                // Left transition
+                ctx.fillRect(0, canvas.height/2 - 50, 50, 100);
+                ctx.fillStyle = '#000000';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('←', 25, canvas.height/2);
+            } else if (gameState.currentRoom === 'skill') {
+                // Down transition (back to lab2)
+                ctx.fillRect(canvas.width/2 - 50, canvas.height - 50, 100, 50);
+                ctx.fillStyle = '#000000';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('↓', canvas.width/2, canvas.height - 25);
+            }
+        }
+
+
+
+        function showVaccineScreen() {
+            // Split screen - game on left, vaccine interface on right
+            const gameContainer = document.getElementById('gameContainer');
+            const canvas = document.getElementById('gameCanvas');
+            
+            // Resize game to half screen
+            canvas.style.width = '50%';
+            canvas.style.float = 'left';
+            
+            // Create vaccine interface
+            const vaccineInterface = document.createElement('div');
+            vaccineInterface.id = 'vaccineInterface';
+            vaccineInterface.style.cssText = `
+                position: fixed;
+                right: 0;
+                top: 0;
+                width: 50%;
+                height: 100%;
+                background: #f0f0f0;
+                z-index: 5000;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                font-family: Arial, sans-serif;
+            `;
+            
+            vaccineInterface.innerHTML = `
+                <h2 style="color: #333; margin-bottom: 30px;">VACCINE UPLOAD SYSTEM</h2>
+                <div id="vaccineItem" style="
+                    width: 60px;
+                    height: 60px;
+                    background: #00ff00;
+                    border: 2px solid #333;
+                    border-radius: 50%;
+                    cursor: grab;
+                    margin-bottom: 50px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 30px;
+                    position: relative;
+                ">💉</div>
+                <div id="uploadZone" style="
+                    width: 200px;
+                    height: 100px;
+                    border: 3px dashed #666;
+                    background: #fff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 16px;
+                    color: #666;
+                ">Drop Vaccine Here</div>
+                <div id="uploadStatus" style="margin-top: 20px; font-size: 18px; color: #333;"></div>
+            `;
+            
+            document.body.appendChild(vaccineInterface);
+            
+            // Add drag functionality
+            setupVaccineDrag();
+        }
+
+        function setupVaccineDrag() {
+            const vaccineItem = document.getElementById('vaccineItem');
+            const uploadZone = document.getElementById('uploadZone');
+            const uploadStatus = document.getElementById('uploadStatus');
+            let isDragging = false;
+            let dragOffset = { x: 0, y: 0 };
+            
+            vaccineItem.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                vaccineItem.style.cursor = 'grabbing';
+                const rect = vaccineItem.getBoundingClientRect();
+                dragOffset.x = e.clientX - rect.left;
+                dragOffset.y = e.clientY - rect.top;
+                vaccineItem.style.position = 'fixed';
+                vaccineItem.style.zIndex = '6000';
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    vaccineItem.style.left = (e.clientX - dragOffset.x) + 'px';
+                    vaccineItem.style.top = (e.clientY - dragOffset.y) + 'px';
+                }
+            });
+            
+            document.addEventListener('mouseup', (e) => {
+                if (isDragging) {
+                    isDragging = false;
+                    vaccineItem.style.cursor = 'grab';
+                    
+                    // Check if dropped on upload zone
+                    const uploadRect = uploadZone.getBoundingClientRect();
+                    const vaccineRect = vaccineItem.getBoundingClientRect();
+                    
+                    if (vaccineRect.left < uploadRect.right && 
+                        vaccineRect.right > uploadRect.left && 
+                        vaccineRect.top < uploadRect.bottom && 
+                        vaccineRect.bottom > uploadRect.top) {
+                        
+                        // Successful upload
+                        vaccineItem.style.display = 'none';
+                        uploadZone.style.background = '#90EE90';
+                        uploadZone.innerHTML = '✅ VACCINE UPLOADED';
+                        uploadStatus.innerHTML = 'Upload Complete - 100%';
+                        
+                        setTimeout(() => {
+                            startDownload();
+                        }, 1000);
+                    }
+                }
+            });
+        }
+
+        function startDownload() {
+            const uploadStatus = document.getElementById('uploadStatus');
+            uploadStatus.innerHTML = 'Starting Download...';
+            
+            let progress = 0;
+            const downloadInterval = setInterval(() => {
+                progress += 1;
+                uploadStatus.innerHTML = `Downloading Vaccine Data... ${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(downloadInterval);
+                    uploadStatus.innerHTML = 'Download Complete - 100%';
+                    setTimeout(() => {
+                        showVictory();
+                    }, 1000);
+                }
+            }, 100); // 10초 동안 진행 (100ms * 100 = 10초)
+        }
+
+        function showVictory() {
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('vaccineInterface').style.display = 'none';
+            document.getElementById('notebook').style.display = 'block';
+            
+            const notebookText = document.getElementById('notebookText');
+            document.getElementById('choiceButtons').style.display = 'none';
+            
+            // Show waiting message first
+            const waitingMessage = "Time is going fast in the world over there. Please wait";
+            typeText(notebookText, waitingMessage, 50);
+            
+            // Show final message after 12 seconds
+            setTimeout(() => {
+                const finalMessage = "Welcome, Savior. We cloned and mass-produced vaccines, and we kept spraying them to cure everything perfectly. So now we are trying to restore the world to its original state. Robots were even made out of statues. In our world, only robots are receiving praise. But you are the one who deserves praise. Oh! I have to go now. See you later. I don't know how long it took, but goodbye savior!";
+                typeText(notebookText, finalMessage, 50);
+            }, 12000);
+        }
+
+        function updateEnemyCount() {
+            document.getElementById('enemyCount').textContent = gameState.enemies.length;
+        }
+
+        function updatePlayerHealth() {
+            document.getElementById('playerHealth').textContent = gameState.player.health;
+        }
+
+
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('gameContainer').style.display === 'block') {
+                gameState.keys[e.key.toLowerCase()] = true;
+                e.preventDefault(); // Prevent default browser behavior
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (document.getElementById('gameContainer').style.display === 'block') {
+                gameState.keys[e.key.toLowerCase()] = false;
+                e.preventDefault(); // Prevent default browser behavior
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            const canvas = document.getElementById('gameCanvas');
+            const rect = canvas.getBoundingClientRect();
+            gameState.mousePos.x = e.clientX - rect.left;
+            gameState.mousePos.y = e.clientY - rect.top;
+        });
+
+        document.addEventListener('mousedown', (e) => {
+            if (document.getElementById('gameContainer').style.display === 'block') {
+                const currentTime = Date.now();
+                const dx = gameState.mousePos.x - gameState.player.x;
+                const dy = gameState.mousePos.y - gameState.player.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (e.button === 0) { // Left click - regular bullets
+                    if (currentTime - gameState.lastMissileTime >= gameState.missileCooldown) {
+                        gameState.missiles.push({
+                            x: gameState.player.x,
+                            y: gameState.player.y,
+                            dx: dx / distance,
+                            dy: dy / distance
+                        });
+                        gameState.lastMissileTime = currentTime;
+                    }
+                } else if (e.button === 2 && gameState.player.hasFlamethrower) { // Right click - flamethrower
+                    if (currentTime - gameState.lastFlamethrowerTime >= gameState.flamethrowerCooldown) {
+                        gameState.flamethrowerShots.push({
+                            x: gameState.player.x,
+                            y: gameState.player.y,
+                            dx: dx / distance,
+                            dy: dy / distance,
+                            life: 30
+                        });
+                        gameState.lastFlamethrowerTime = currentTime;
+                    }
+                }
+            }
+        });
+
+        // Prevent right-click context menu
+        document.addEventListener('contextmenu', (e) => {
+            if (document.getElementById('gameContainer').style.display === 'block') {
+                e.preventDefault();
+            }
+        });
+
+        // Start scroll detection
+        window.addEventListener('scroll', checkScroll);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'974b050ed79d305f',t:'MTc1NjEyNDE3OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
